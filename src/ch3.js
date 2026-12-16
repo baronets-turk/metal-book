@@ -1599,22 +1599,5 @@
 
   readColours();
   renders.push(readColours);
-  if (el('q-dust')) {
-    beds();
-  }
-  if (el('g-canvas')) {
-    gas();
-  }
-  if (el('f-canvas')) {
-    fire();
-  }
-  if (el('s-canvas')) {
-    smelt();
-  }
-  if (el('z-canvas')) {
-    freeze();
-  }
-  if (el('k-canvas')) {
-    cast();
-  }
+  MB.register('ch3', [['q-dust', beds], ['g-canvas', gas], ['f-canvas', fire], ['s-canvas', smelt], ['z-canvas', freeze], ['k-canvas', cast]]);
 })();

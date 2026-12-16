@@ -911,18 +911,5 @@
     });
   }
 
-  if (el('w-notch')) {
-    notch();
-  }
-  if (el('w-pair')) {
-    source();
-  }
-  if (el('w-wall')) {
-    wall();
-  }
-  experimentHit();
-  experimentShift();
-  experimentFold();
-  experimentSteps();
-  lens();
+  MB.register('ch1', [['w-notch', notch], ['p-canvas', source], ['b-canvas', wall], ['copper-blob', experimentHit], ['w2-canvas', experimentShift], ['w3-canvas', experimentFold], ['w5a-canvas', experimentSteps], ['lens-canvas', lens]]);
 })();

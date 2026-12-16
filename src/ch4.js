@@ -961,9 +961,5 @@
 
   readColours();
   renders.unshift(readColours);
-  [['w-mix', mixture], ['w-atoms', atoms], ['w-hold', hold], ['w-delta', delta],['w-tin', lensTin], ['w-cored', cored], ['w-edge', edge]].forEach(([id, start]) => {
-    if (el(id)) {
-      start();
-    }
-  });
+  MB.register('ch4', [['w-mix', mixture], ['w-atoms', atoms], ['w-hold', hold], ['w-delta', delta], ['w-tin', lensTin], ['w-cored', cored], ['w-edge', edge]]);
 })();

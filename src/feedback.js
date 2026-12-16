@@ -4,7 +4,11 @@
   }
   const KEY = 'metal-book-feedback';
   const TAGS = ['Непонятно', 'Похоже на ошибку', 'Хочу подробнее', 'Другое'];
-  const page = location.pathname.split('/').pop() || 'index.html';
+  const pageName = () => {
+    const r = window.BOOK_SITE ? window.BOOK_SITE.route : null;
+    const id = r ? r.id : new URLSearchParams(location.search).get('ch');
+    return (id || 'index') + ' (' + document.documentElement.lang + ')';
+  };
   let items = load();
   let pending = null;
   let tag = TAGS[0];
@@ -50,12 +54,13 @@
   }
 
   function widgetInfo(w) {
-    const title = w.querySelector('.widget-title strong');
-    const state = Array.from(w.querySelectorAll('.caption, .meter-head'))
+    const title = w.querySelector('.w-title');
+    const inner = w.querySelector('.mw');
+    const state = Array.from(w.querySelectorAll('.mw .caption, .mw .meter-head'))
       .map((x) => Array.from(x.childNodes).map((c) => c.textContent).join(' ').replace(/\s+/g, ' ').trim())
       .filter(Boolean)
       .join(' | ');
-    return { widgetId: w.id, widgetTitle: title ? title.textContent.trim() : '', state: state };
+    return { widgetId: inner ? inner.id : '', widgetTitle: title ? title.textContent.trim().replace(/\.$/, '') : '', state: state };
   }
 
   function exportText() {
@@ -95,7 +100,6 @@
   const dialog = h('div', 'fb-card fb-dialog');
   const drawer = h('div', 'fb-card fb-drawer');
   root.append(markBtn, fab, dialog, drawer);
-  document.body.append(root);
 
   function refreshFab() {
     fab.textContent = 'Замечания: ' + items.length;
@@ -126,7 +130,7 @@
     const ok = h('button', '', 'Сохранить');
     const cancel = h('button', 'ghost', 'Отмена');
     ok.onclick = () => {
-      items.push(Object.assign({ page: page, pageTitle: document.title, tag: tag, comment: area.value.trim() }, pending));
+      items.push(Object.assign({ page: pageName(), pageTitle: document.title, tag: tag, comment: area.value.trim() }, pending));
       save();
       refreshFab();
       dialog.style.display = 'none';
@@ -233,7 +237,7 @@
       return;
     }
     const rect = range.getBoundingClientRect();
-    const w = start.closest('.widget');
+    const w = start.closest('.b-widget');
     const data = Object.assign({ quote: text.slice(0, 600), section: sectionFor(start) }, w ? widgetInfo(w) : {});
     markBtn.style.display = 'block';
     markBtn.style.top = Math.min(window.innerHeight - 50, rect.bottom + 8) + 'px';
@@ -249,15 +253,26 @@
   }, { passive: true });
   fab.onclick = openDrawer;
 
-  document.querySelectorAll('.widget').forEach((w) => {
-    const head = w.querySelector('.widget-title');
-    if (!head) {
-      return;
+  function scan() {
+    if (!root.isConnected && document.querySelector('main.main')) {
+      document.body.append(root);
     }
-    const btn = h('button', 'ghost fb-mini', 'Отметить');
-    btn.onclick = () => openDialog(Object.assign({ quote: '', section: sectionFor(w) }, widgetInfo(w)));
-    head.append(btn);
-  });
+    document.querySelectorAll('.b-widget > .w-cap').forEach((cap) => {
+      if (cap.querySelector('.fb-mini')) {
+        return;
+      }
+      const w = cap.parentElement;
+      const btn = h('button', 'fb-mini', 'Отметить');
+      btn.onclick = () => openDialog(Object.assign({ quote: '', section: sectionFor(w) }, widgetInfo(w)));
+      cap.append(btn);
+    });
+  }
+
+  new MutationObserver((records) => {
+    if (records.some((r) => r.target === document.body || (r.target.matches && r.target.matches('main.main')))) {
+      scan();
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
   refreshFab();
 })();

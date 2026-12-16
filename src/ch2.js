@@ -754,16 +754,5 @@
     render();
   }
 
-  if (el('w-grow')) {
-    grow();
-  }
-  if (el('w-oxide')) {
-    oxide();
-  }
-  if (el('w-cancel')) {
-    cancel();
-  }
-  experimentVibration();
-  lens();
-  cycleGame();
+  MB.register('ch2', [['n-canvas', grow], ['o-canvas', oxide], ['r-canvas', cancel], ['v-canvas', experimentVibration], ['a-canvas', lens], ['c-bar', cycleGame]]);
 })();
